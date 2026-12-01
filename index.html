@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Prompt Video AI Generator - Umum, By Pak Chom</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .touch-btn { min-height: 48px; }
+    pre { white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <div class="max-w-3xl mx-auto px-4 py-5 pb-20">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-3 mb-4 bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+          🎬
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">Prompt Video AI Generator</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Umum &bull; By Pak Chom</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" type="button" aria-label="Ganti Tema" class="touch-btn px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-700">
+          🌙
+        </button>
+        <button id="resetBtn" type="button" class="touch-btn px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-700">
+          ↻ Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="mb-5 bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between text-xs sm:text-sm font-semibold mb-2">
+        <span id="pageLabel" class="text-brand-600 dark:text-brand-500">Halaman 1 dari 11 — Kategori</span>
+        <span id="progressPercent" class="text-slate-500 dark:text-slate-400">9%</span>
+      </div>
+      <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-brand-600 transition-all duration-300 rounded-full" style="width: 9%;"></div>
+      </div>
+    </div>
+
+    <!-- Main Card -->
+    <main id="appContainer" class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+      <!-- Dynamic Content -->
+    </main>
+
+    <!-- Footer Note -->
+    <footer class="mt-6 text-center text-xs text-slate-400 dark:text-slate-500">
+      Prompt Video AI Generator - Umum &bull; By Pak Chom (Standalone Web Edition)
+    </footer>
+  </div>
+
+  <script>
+    const state = {
+      page: 1,
+      category: '',
+      categoryNum: null,
+      storyIdea: '',
+      concepts: [],
+      selectedConcept: '',
+      customConcept: '',
+      aspectRatio: '9:16',
+      customRatio: '',
+      sceneCount: 'Rekomendasi AI',
+      customSceneCount: '',
+      sceneDuration: '8 detik',
+      customDuration: '',
+      visualStyle: 'Cinematic Realistic',
+      customVisualStyle: '',
+      aiStyleRecs: ['Isometric Diorama', 'Watercolor Illustration'],
+      language: 'Indonesia',
+      customLanguage: '',
+      scriptScenes: [],
+      scriptRevisionNote: '',
+      hasCharacters: true,
+      characterOption: '1',
+      customCharacterDesc: '',
+      characterPrompt: '',
+      productionPrompts: [],
+      publicationPackage: null
+    };
+
+    const pageTitles = {
+      1: 'Kategori',
+      2: 'Ide Cerita',
+      3: 'Konsep Cerita',
+      4: 'Format Video',
+      5: 'Gaya Visual',
+      6: 'Bahasa',
+      7: 'Naskah',
+      8: 'Karakter',
+      9: 'Prompt Karakter',
+      10: 'Paket Produksi',
+      11: 'Paket Publikasi'
+    };
+
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      themeToggle.textContent = isDark ? '☀️' : '🌙';
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (confirm('Mulai ulang dari Halaman 1? Semua isian saat ini akan dihapus.')) {
+        Object.assign(state, {
+          page: 1,
+          category: '',
+          categoryNum: null,
+          storyIdea: '',
+          concepts: [],
+          selectedConcept: '',
+          customConcept: '',
+          aspectRatio: '9:16',
+          customRatio: '',
+          sceneCount: 'Rekomendasi AI',
+          customSceneCount: '',
+          sceneDuration: '8 detik',
+          customDuration: '',
+          visualStyle: 'Cinematic Realistic',
+          customVisualStyle: '',
+          aiStyleRecs: ['Isometric Diorama', 'Watercolor Illustration'],
+          language: 'Indonesia',
+          customLanguage: '',
+          scriptScenes: [],
+          scriptRevisionNote: '',
+          hasCharacters: true,
+          characterOption: '1',
+          customCharacterDesc: '',
+          characterPrompt: '',
+          productionPrompts: [],
+          publicationPackage: null
+        });
+        render();
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.innerHTML;
+        btn.innerHTML = '✅ Tersalin!';
+        btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+        setTimeout(() => {
+          btn.innerHTML = orig;
+          btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
+        }, 1600);
+      }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        const orig = btn.innerHTML;
+        btn.innerHTML = '✅ Tersalin!';
+        setTimeout(() => { btn.innerHTML = orig; }, 1600);
+      });
+    }
+
+    function detectCategoryFromIdea(idea) {
+      const low = idea.toLowerCase();
+      if (/fisika|kimia|biologi|sains|teknologi|robot|ai|planet|gravitasi|listrik|kuantum|energi/.test(low)) {
+        return 'Sains dan Teknologi';
+      }
+      if (/sejarah|kerajaan|perang|proklamasi|zaman|kuno|dokumentasi|tokoh|peninggalan/.test(low)) {
+        return 'Sejarah dan Dokumentasi';
+      }
+      return 'Edukasi dan Pembelajaran';
+    }
+
+    function detectCharactersNeeded(idea, concept) {
+      const combined = (idea + ' ' + concept).toLowerCase();
+      if (/tanpa tokoh|tanpa karakter|hanya pemandangan|murni alam|infografis murni|objek saja/.test(combined)) {
+        return false;
+      }
+      return true;
+    }
+
+    function generateConceptsAndStyleRecs() {
+      const idea = state.storyIdea.trim();
+      const cat = state.categoryNum === 4 ? detectCategoryFromIdea(idea) : state.category;
+      state.resolvedCategory = cat;
+
+      state.concepts = [
+        `1. Sudut Pandang Eksplorasi Visual: Mengupas "${idea}" secara bertahap dari fenomena sehari-hari menuju inti konsep dengan analogi visual yang mudah dipahami penonton.`,
+        `2. Alur Misteri & Penemuan: Membuka cerita dengan pertanyaan memantik rasa penasaran seputar "${idea}", lalu menjawabnya lewat rangkaian bukti dan ilustrasi dramatis.`,
+        `3. Perbandingan Sebelum vs Sesudah: Menunjukkan dampak nyata dari "${idea}" melalui kontras situasi sebelum dan sesudah konsep utama diterapkan.`,
+        `4. Cerita Tokoh & Pengalaman Langsung: Mengikuti perjalanan seorang karakter yang mengalami dan memecahkan persoalan terkait "${idea}" dalam kehidupan nyata.`,
+        `5. Fakta Mengejutkan & Ringkasan Cepat: Menyajikan 3 fakta kunci paling menarik dari "${idea}" dengan ritme cepat, padat, dan klimaks yang berkesan.`
+      ];
+
+      if (cat === 'Sains dan Teknologi') {
+        state.aiStyleRecs = ['Isometric 3D Sci-Fi Cutaway', 'Hyper-Detailed Macro Realism'];
+      } else if (cat === 'Sejarah dan Dokumentasi') {
+        state.aiStyleRecs = ['Vintage Archival Oil Painting', 'Dramatic Chiaroscuro Historical Film'];
+      } else {
+        state.aiStyleRecs = ['Isometric Diorama', 'Warm Storybook Watercolor'];
+      }
+    }
+
+    function resolveSceneCount() {
+      if (state.sceneCount === '6 scene') return 6;
+      if (state.sceneCount === '8 scene') return 8;
+      if (state.sceneCount === '10 scene') return 10;
+      if (state.sceneCount === 'Lainnya') {
+        const n = parseInt(state.customSceneCount, 10);
+        return isNaN(n) || n < 2 ? 6 : Math.min(n, 15);
+      }
+      return state.aspectRatio === '9:16' ? 6 : 8;
+    }
+
+    function resolveDurationSeconds() {
+      if (state.sceneDuration === '6 detik') return 6;
+      if (state.sceneDuration === '8 detik') return 8;
+      if (state.sceneDuration === '10 detik') return 10;
+      if (state.sceneDuration === 'Lainnya') {
+        const n = parseInt(state.customDuration, 10);
+        return isNaN(n) || n < 3 ? 8 : Math.min(n, 20);
+      }
+      return 8;
+    }
+
+    function resolveLanguage() {
+      return state.language === 'Bahasa Lainnya' && state.customLanguage.trim()
+        ? state.customLanguage.trim()
+        : state.language;
+    }
+
+    function resolveVisualStyle() {
+      return state.visualStyle === 'Gaya Visual Lainnya' && state.customVisualStyle.trim()
+        ? state.customVisualStyle.trim()
+        : state.visualStyle;
+    }
+
+    function resolveRatio() {
+      return state.aspectRatio === 'Ukuran lainnya' && state.customRatio.trim()
+        ? state.customRatio.trim()
+        : state.aspectRatio;
+    }
+
+    function generateScript() {
+      const count = resolveSceneCount();
+      const lang = resolveLanguage();
+      const idea = state.storyIdea.trim();
+      const concept = (state.customConcept.trim() || state.selectedConcept).replace(/^\d+\.\s*/, '');
+      const rev = state.scriptRevisionNote.trim();
+
+      const templatesId = [
+        `Pernahkah kamu bertanya-tanya bagaimana sebenarnya rahasia di balik ${idea}?`,
+        `Banyak orang melihatnya setiap hari, namun jarang menyadari proses penting yang terjadi di dalamnya.`,
+        `Ketika kita mengamati lebih dekat, setiap bagian saling bekerja sama membentuk pola yang menakjubkan.`,
+        `Inilah titik balik utama: ${concept.slice(0, 95)}.`,
+        `Dampaknya terasa langsung dalam kehidupan kita, mengubah cara kita memahami dunia sekitar.`,
+        `Sekarang kamu tahu inti rahasianya—simpan dan bagikan pengetahuan menarik ini!`
+      ];
+
+      const templatesEn = [
+        `Have you ever wondered what really happens behind the scenes of ${idea}?`,
+        `Most people pass by it every day without noticing the fascinating mechanism underneath.`,
+        `When we look closer, every single element connects in a remarkably precise way.`,
+        `Here is the key breakthrough: ${concept.slice(0, 95)}.`,
+        `Its real-world impact changes how we observe and understand everything around us.`,
+        `Now you know the core secret—save and share this insight with others!`
+      ];
+
+      const templatesKrama = [
+        `Punapa panjenengan nate menggalih kados pundi sejatosipun wewadi wonten ing ${idea}?`,
+        `Kathah tiyang ingkang ningali saben dinten, nanging awis ingkang mangertosi prosesipun.`,
+        `Menawi dipun tingali langkung lebet, saben perangan makarya sesarengan kanthi tliti.`,
+        `Punika inti utaminipun: ${concept.slice(0, 95)}.`,
+        `Pigunanipun saged dipun raosaken langsung wonten ing gesang padintenan kita sedaya.`,
+        `Sakmenika panjenengan sampun pirsa wosipun—sumangga dipun bagikaken dhateng sesami.`
+      ];
+
+      const templatesNgoko = [
+        `Tau mikir ora sih piye sebenere rahasia nang mburi ${idea}?`,
+        `Akeh wong sing ndelok saben dina, tapi jarang sadar ana proses penting nang njerone.`,
+        `Nek didelok luwih cedhak, saben bagiane nyambung lan kerja bareng kanthi rapi.`,
+        `Nah, iki inti utamane: ${concept.slice(0, 95)}.`,
+        `Dampake kerasa langsung nang urip saben dina lan nggawe awake dhewe luwih paham.`,
+        `Saiki kowe wis ngerti rahasiane—aja lali disimpen lan dibagikake ya!`
+      ];
+
+      let baseList = templatesId;
+      if (lang === 'Inggris') baseList = templatesEn;
+      else if (lang === 'Jawa Krama Inggil') baseList = templatesKrama;
+      else if (lang === 'Jawa Ngoko Kasar') baseList = templatesNgoko;
+
+      const scenes = [];
+      for (let i = 0; i < count; i++) {
+        let line = baseList[i % baseList.length];
+        if (i >= baseList.length) {
+          line = `[Pengembangan Bagian ${i + 1}] ${line}`;
+        }
+        if (rev) {
+          line += ` (Penyesuaian: ${rev})`;
+        }
+        scenes.push({
+          scene: i + 1,
+          visualNote: `Visual adegan ${i + 1} menggambarkan fase ${i === 0 ? 'pembuka/hook' : i === count - 1 ? 'penutup/kesimpulan' : 'penjelasan inti ke-' + i} tentang "${idea}".`,
+          narration: line
+        });
+      }
+      state.scriptScenes = scenes;
+      state.hasCharacters = detectCharactersNeeded(idea, concept);
+    }
+
+    function generateCharacterPrompt() {
+      const style = resolveVisualStyle();
+      const cat = state.resolvedCategory || state.category;
+      let subjectDesc = '';
+
+      if (state.characterOption === '1') {
+        subjectDesc = cat === 'Sains dan Teknologi'
+          ? 'An expressive Indonesian science educator and explorer in their late 20s, wearing a neat modern field jacket over a clean casual shirt, warm intelligent eyes, natural friendly expression'
+          : cat === 'Sejarah dan Dokumentasi'
+          ? 'A charismatic Nusantara historian and storyteller in their early 30s, wearing subtle heritage-inspired modern attire, thoughtful gaze, authentic facial features'
+          : 'A relatable, friendly Indonesian host in their late 20s, smart-casual outfit, clear expressive face, natural posture, engaging presence';
+      } else if (state.characterOption === '2') {
+        subjectDesc = 'Main character strictly anchored to the uploaded reference photo, preserving exact facial structure, skin tone, hairstyle, age, and distinctive facial identity (Character DNA Lock)';
+      } else {
+        subjectDesc = state.customCharacterDesc.trim() || 'A distinctive main character with consistent clothing, facial features, and expressive posture';
+      }
+
+      state.characterPrompt = [
+        `Character Reference Sheet, ${style} style.`,
+        `Subject: ${subjectDesc}.`,
+        `Details: Consistent outfit, clear facial anatomy, natural skin/material texture, three-quarter front view and neutral studio rim lighting for character consistency across all scenes.`,
+        `Technical: High detail, clean background, no text, no watermarks, no subtitles.`
+      ].join(' ');
+    }
+
+    function generateProductionPackage() {
+      const style = resolveVisualStyle();
+      const ratio = resolveRatio();
+      const duration = resolveDurationSeconds();
+      const idea = state.storyIdea.trim();
+      const charClause = state.hasCharacters
+        ? `Featuring the consistent main character (${state.characterPrompt.slice(0, 120)}...), `
+        : `No human characters, pure environmental and object-focused visual storytelling, `;
+
+      const cameraMoves = [
+        'slow cinematic push-in dolly shot',
+        'smooth lateral tracking pan',
+        'subtle orbital camera arc',
+        'gentle upward tilt reveal',
+        'steady medium close-up with shallow depth of field',
+        'wide establishing crane descent'
+      ];
+
+      const lightings = [
+        'dramatic golden-hour key light with soft rim glow',
+        'clean volumetric studio lighting with crisp shadows',
+        'natural diffused daylight with rich contrast',
+        'moody cinematic back-lighting with warm highlights'
+      ];
+
+      state.productionPrompts = state.scriptScenes.map((sc, idx) => {
+        const cam = cameraMoves[idx % cameraMoves.length];
+        const light = lightings[idx % lightings.length];
+        const negPrompt = 'blurry, low resolution, distorted anatomy, extra fingers, deformed face, watermark, text, subtitles, caption overlay, logo, frame border, oversaturated artifacts';
+
+        const imagePrompt = [
+          `${style}, aspect ratio ${ratio}.`,
+          `${charClause}illustrating "${idea}" — Scene ${sc.scene}: ${sc.visualNote}`,
+          `Lighting: ${light}. Composition: balanced cinematic framing, sharp focal subject, rich environmental depth, ultra-detailed textures.`,
+          `Negative prompt: ${negPrompt}.`
+        ].join(' ');
+
+        const videoPrompt = [
+          `${style}, aspect ratio ${ratio}, duration ${duration} seconds.`,
+          `Action & Continuity: ${charClause}smooth natural motion depicting ${sc.visualNote}`,
+          `Camera Movement: ${cam}, stable 24fps cinematic motion, coherent physics and lighting (${light}).`,
+          `Negative prompt: ${negPrompt}, jittery motion, morphing artifacts, sudden jump cuts.`
+        ].join(' ');
+
+        return {
+          scene: sc.scene,
+          imagePrompt,
+          videoPrompt
+        };
+      });
+    }
+
+    function generatePublicationPackage() {
+      const idea = state.storyIdea.trim();
+      const style = resolveVisualStyle();
+      const ratio = resolveRatio();
+      const lang = resolveLanguage();
+
+      const title = lang === 'Inggris'
+        ? `The Hidden Truth Behind ${idea} That Changes Everything!`
+        : `Rahasia di Balik ${idea} yang Jarang Diketahui Banyak Orang!`;
+
+      const caption = lang === 'Inggris'
+        ? `Discover how ${idea} actually works in a visual breakdown you won't forget. Save this video for later and share it with someone who loves learning new things!\n\n#AIVideo #EducationalContent #ScienceAndFacts #Storytelling #FYP`
+        : `Ternyata begini proses dan fakta menarik di balik ${idea}! Simpan video ini supaya tidak terlewat dan bagikan ke temanmu yang suka wawasan baru.\n\n#EdukasiAI #FaktaMenarik #KontenEdukasi #BelajarBareng #FYP`;
+
+      const coverPrompt = [
+        `Eye-catching thumbnail cover art, ${style} style, aspect ratio ${ratio}.`,
+        `Central dramatic visual representing "${idea}", high-contrast focal point, expressive composition, vibrant rim lighting, clean negative space at top for manual title placement.`,
+        `Negative prompt: embedded text, watermark, cluttered background, blurry face, low quality.`
+      ].join(' ');
+
+      const narrationAll = state.scriptScenes
+        .map(sc => `Scene ${sc.scene}: ${sc.narration}`)
+        .join('\n');
+
+      state.publicationPackage = {
+        title,
+        caption,
+        coverPrompt,
+        narrationAll
+      };
+    }
+
+    function updateHeader() {
+      const pct = Math.round((state.page / 11) * 100);
+      document.getElementById('pageLabel').textContent = `Halaman ${state.page} dari 11 — ${pageTitles[state.page]}`;
+      document.getElementById('progressPercent').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    function render() {
+      updateHeader();
+      const container = document.getElementById('appContainer');
+
+      if (state.page === 1) {
+        const cats = [
+          { num: 1, label: '1. Edukasi dan Pembelajaran', desc: 'Materi belajar, penjelasan konsep, dan tips pengetahuan' },
+          { num: 2, label: '2. Sains dan Teknologi', desc: 'Fenomena alam, fisika, inovasi, dan teknologi modern' },
+          { num: 3, label: '3. Sejarah dan Dokumentasi', desc: 'Kisah masa lalu, tokoh, peristiwa, dan arsip budaya' },
+          { num: 4, label: '4. Kategori Lainnya', desc: 'AI akan menentukan kategori secara otomatis berdasarkan ide cerita' }
+        ];
+        container.innerHTML = `
+          <h2 class="text-lg sm:text-xl font-bold mb-1">Halaman 1: Pilih Kategori Konten</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">Pilih salah satu kategori di bawah ini untuk memulai alur pembuatan prompt.</p>
+          <div class="grid gap-3">
+            ${cats.map(c => `
+              <button type="button" data-cat="${c.num}" data-name="${escapeHtml(c.label.replace(/^\d+\.\s*/, ''))}"
+                class="cat-btn touch-btn text-left p-4 rounded-xl border transition-all flex items-start justify-between gap-3 ${state.categoryNum === c.num ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-600/20' : 'border-slate-200 dark:border-slate-800 hover:border-brand-500'}">
+                <div>
+                  <div class="font-semibold text-base">${c.label}</div>
+                  <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">${c.desc}</div>
+                </div>
+                <span class="text-brand-600 font-bold text-lg">→</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+        container.querySelectorAll('.cat-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.categoryNum = parseInt(btn.dataset.cat, 10);
+            state.category = btn.dataset.name;
+            state.page = 2;
+            render();
+          });
+        });
+      }
+
+      else if (state.page === 2) {
+        container.innerHTML = `
+          <div class="inline-block text-xs font-semibold px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-600/20 text-brand-600 dark:text-brand-400 mb-3">
+            Kategori: ${escapeHtml(state.category)}
+          </div>
+          <h2 class="text-lg sm:text-xl font-bold mb-1">Halaman 2: Ide Cerita</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Tuliskan ide cerita atau topik utama yang ingin Anda jadikan video/gambar AI.</p>
+          <textarea id="ideaInput" rows="4" placeholder="Contoh: Bagaimana pelangi terbentuk setelah hujan dari sudut pandang pembiasan cahaya..."
+            class="w-full p-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 text-base mb-4">${escapeHtml(state.storyIdea)}</textarea>
+          <div class="flex items-center justify-between gap-3">
+            <button type="button" id="backBtn" class="touch-btn px-4 rounded-xl border border-slate-300 dark:border-slate-700 font-medium text-sm">← Kembali</button>
+            <button type="button" id="nextBtn" class="touch-btn px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm">Lanjut ke Konsep Cerita →</button>
+          </div>
+        `;
+        document.getElementById('backBtn').onclick = () => { state.page = 1; render(); };
+        document.getElementById('nextBtn').onclick = () => {
+          const val = document.getElementById('ideaInput').value.trim();
+          if (!val) { alert('Silakan tuliskan ide cerita terlebih dahulu.'); return; }
+          state.storyIdea = val;
+          generateConceptsAndStyleRecs();
+          state.page = 3;
+          render();
+        };
+      }
+
+      else if (state.page === 3) {
+        container.innerHTML = `
+          <div class="text-xs text-slate-500 dark:text-slate-400 mb-2">
+            Kategori terdeteksi: <strong class="text-slate-700 dark:text-slate-200">${escapeHtml(state.resolvedCategory || state.category)}</strong>
+          </div>
+          <h2 class="text-lg sm:text-xl font-bold mb-1">Halaman 3: Konsep Cerita</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Pilih salah satu dari 5 pengembangan konsep di bawah ini, atau tulis konsep Anda sendiri.</p>
+          <div class="grid gap-2.5 mb-4">
+            ${state.concepts.map((c, i) => `
+              <button type="button" data-idx="${i}"
+                class="concept-btn touch-btn text-left p-3.5 rounded-xl border transition-all text-sm sm:text-base ${state.selectedConcept === c && !state.customConcept ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-600/20 font-medium' : 'border-slate-200 dark:border-slate-800 hover:border-brand-500'}">
+                ${escapeHtml(c)}
+              </button>
+            `).join('')}
+          </div>
+          <div class="mb-5">
+            <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1.5">Atau Tulis Konsep Cerita Sendiri (Opsional)</label>
+            <textarea id="customConceptInput" rows="2" placeholder="Tulis konsep kustom di sini jika ingin mengganti 5 pilihan di atas..."
+              class="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">${escapeHtml(state.customConcept)}</textarea>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <button type="button" id="backBtn" class="touch-btn px-4 rounded-xl border border-slate-300 dark:border-slate-700 font-medium text-sm">← Kembali</button>
+            <button type="button" id="nextBtn" class="touch-btn px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm">Lanjut ke Format Video →</button>
+          </div>
+        `;
+        document.getElementById('backBtn').onclick = () => { state.page = 2; render(); };
+        container.querySelectorAll('.concept-btn').forEach(btn => {
+          btn.onclick = () => {
+            state.selectedConcept = state.concepts[parseInt(btn.dataset.idx, 10)];
+            state.customConcept = '';
+            document.getElementById('customConceptInput').value = '';
+            render();
+          };
+        });
+        document.getElementById('nextBtn').onclick = () => {
+          const custom = document.getElementById('customConceptInput').value.trim();
+          if (custom) state.customConcept = custom;
+          if (!state.selectedConcept && !state.customConcept) {
+            state.selectedConcept = state.concepts[0];
+          }
+          state.page = 4;
+          render();
+        };
+      }
+
+      else if (state.page === 4) {
+        const ratios = ['9:16', '16:9', '1:1', 'Ukuran lainnya'];
+        const counts = ['6 scene', '8 scene', '10 scene', 'Rekomendasi AI', 'Lainnya'];
+        const durations = ['6 detik', '8 detik', '10 detik', 'Rekomendasi AI', 'Lainnya'];
+
+        container.innerHTML = `
+          <h2 class="text-lg sm:text-xl font-bold mb-1">Halaman 4: Format Video</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">Atur ukuran layar, jumlah scene, dan durasi setiap scene.</p>
+
+          <div class="mb-5">
+            <label class="block font-semibold text-sm mb-2">A. Ukuran Video</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${ratios.map(r => `
+                <button type="button" data-val="${r}" class="ratio-btn touch-btn px-3 py-2.5 rounded-xl border text-sm font-medium ${state.aspectRatio === r ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-200 dark:border-slate-700'}">
+                  ${r === '9:16' ? '9:16 (TikTok/Shorts)' : r === '16:9' ? '16:9 (YouTube)' : r}
+                </button>
+              `).join('')}
+            </div>
+            ${state.aspectRatio === 'Ukuran lainnya' ? `<input id="customRatio" type="text" placeholder="Contoh: 4:5 atau 21:9" value="${escapeHtml(state.customRatio)}" class="mt-2 w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />` : ''}
+          </div>
+
+          <div class="mb-5">
+            <label class="block font-semibold text-sm mb-2">B. Jumlah Scene</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              ${counts.map(c => `
+                <button type="button" data-val="${c}" class="count-btn touch-btn px-3 py-2.5 rounded-xl border text-sm font-medium ${state.sceneCount === c ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-200 dark:border-slate-700'}">
+                  ${c}
+                </button>
+              `).join('')}
+            </div>
+            ${state.sceneCount === 'Lainnya' ? `<input id="customCount" type="number" min="2" max="15" placeholder="Masukkan jumlah scene (mis. 7)" value="${escapeHtml(state.customSceneCount)}" class="mt-2 w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />` : ''}
+          </div>
+
+          <div class="mb-6">
+            <label class="block font-semibold text-sm mb-2">C. Durasi Tiap Scene</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              ${durations.map(d => `
+                <button type="button" data-val="${d}" class="dur-btn touch-btn px-3 py-2.5 rounded-xl border text-sm font-medium ${state.sceneDuration === d ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-200 dark:border-slate-700'}">
+                  ${d}
+                </button>
+              `).join('')}
+            </div>
+            ${state.sceneDuration === 'Lainnya' ? `<input id="customDur" type="number" min="3" max="20" placeholder="Masukkan durasi detik (mis. 7)" value="${escapeHtml(state.customDuration)}" class="mt-2 w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />` : ''}
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <button type="button" id="backBtn" class="touch-btn px-4 rounded-xl border border-slate-300 dark:border-slate-700 font-medium text-sm">← Kembali</button>
+            <button type="button" id="nextBtn" class="touch-btn px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm">Lanjut ke Gaya Visual →</button>
+          </div>
+        `;
+        document.getElementById('backBtn').onclick = () => { state.page = 3; render(); };
+        container.querySelectorAll('.ratio-btn').forEach(b => b.onclick = () => { state.aspectRatio = b.dataset.val; render(); });
+        container.querySelectorAll('.count-btn').forEach(b => b.onclick = () => { state.sceneCount = b.dataset.val; render(); });
+        container.querySelectorAll('.dur-btn').forEach(b => b.onclick = () => { state.sceneDuration = b.dataset.val; render(); });
+        document.getElementById('nextBtn').onclick = () => {
+          const cr = document.getElementById('customRatio');
+          const cc = document.getElementById('customCount');
+          const cd = document.getElementById('customDur');
+          if (cr) state.customRatio = cr.value;
+          if (cc) state.customSceneCount = cc.value;
+          if (cd) state.customDuration = cd.value;
+          state.page = 5;
+          render();
+        };
+      }
+
+      else if (state.page === 5) {
+        const styles = [
+          'Cinematic Realistic',
+          '3D Pixar',
+          '3D Claymation',
+          '2D Anime',
+          '2D Kartun',
+          `${state.aiStyleRecs[0]} (Rekomendasi AI 1)`,
+          `${state.aiStyleRecs[1]} (Rekomendasi AI 2)`,
+          'Gaya Visual Lainnya'
+        ];
+        container.innerHTML = `
+          <h2 class="text-lg sm:text-xl font-bold mb-1">Halaman 5: Gaya Visual</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Pilih gaya visual utama untuk seluruh gambar dan video Anda.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+            ${styles.map((s, idx) => {
+              const cleanVal = s.replace(/\s*\(Rekomendasi AI \d\)/, '');
+              const active = state.visualStyle === cleanVal;
+              return `
+                <button type="button" data-val="${escapeHtml(cleanVal)}"
+                  class="style-btn touch-btn text-left p-3.5 rounded-xl border text-sm font-medium ${active ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-200 dark:border-slate-700 hover:border-brand-500'}">
+                  ${idx + 1}. ${escapeHtml(s)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${state.visualStyle === 'Gaya Visual Lainnya' ? `
+            <input id="customStyleInput" type="text" placeholder="Tulis gaya visual kustom (mis. Cyberpunk Neon, Stop Motion Paper)..." value="${escapeHtml(state.customVisualStyle)}"
+              class="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm mb-4" />
+          ` : ''}
+          <div class="flex items-center justify-between gap-3 mt-4">
+            <button type="button" id="backBtn" class="touch-btn px-4 rounded-xl border border-slate-300 dark:border-slate-700 font-medium text-sm">← Kembali</button>
+            <button type="button" id="nextBtn" class="touch-btn px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm">Lanjut ke Bahasa →</button>
+          </div>
+        `;
+        document.getElementById('backBtn').onclick = () => { state.page = 4; render(); };
+        container.querySelectorAll('.style-btn').forEach(b => b.onclick = () => { state.visualStyle = b.dataset.val; render(); });
+        document.getElementById('nextBtn').onclick = () => {
+          const cs = document.getElementById('customStyleInput');
+          if (cs) state.customVisualStyle = cs.value;
+          state.page = 6;
+          render();
+        };
+      }
+
+      else if (state.page === 6) {
+        const langs = ['Indonesia', 'Inggris', 'Jawa Krama Inggil', 'Jawa Ngoko Kasar', 'Bahasa Lainnya'];
+        container.innerHTML = `
+          <h2 class="text-lg sm:text-xl font-bold mb-1">Halaman 6: Bahasa Naskah & Narasi</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Pilih bahasa yang digunakan untuk menyusun naskah dan teks narasi.</p>
+          <div class="grid gap-2.5 mb-4">
+            ${langs.map((l, idx) => `
+              <button type="button" data-val="${l}"
+                class="lang-btn touch-btn text-left p-3.5 rounded-xl border text-sm sm:text-base font-medium ${state.language === l ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-200 dark:border-slate-700 hover:border-brand-500'}">
+                ${idx + 1}. ${l}
+              </button>
+            `).join('')}
+          </div>
+          ${state.language === 'Bahasa Lainnya' ? `
+            <input id="customLangInput" type="text" placeholder="Tuliskan bahasa yang diinginkan (mis. Sunda, Arab, Jepang)..." value="${escapeHtml(state.customLanguage)}"
+              class="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm mb-4" />
+          ` : ''}
+          <div class="flex items-center justify-between gap-3 mt-4">
+            <button type="button" id="backBtn" class="touch-btn px-4 rounded-xl border border-slate-300 dark:border-slate-700 font-medium text-sm">← Kembali</button>
+            <button type="button" id="nextBtn" class="touch-btn px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm">Susun Naskah (Halaman 7) →</button>
+          </div>
+        `;
+        document.getElementById('backBtn').onclick = () => { state.page = 5; render(); };
+        container.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => { state.language = b.dataset.val; render(); });
+        document.getElementById('nextBtn').onclick = () => {
+          const cl = document.getElementById('customLangInput');
+          if (cl) state.customLanguage = cl.value;
+          generateScript();
+          state.page = 7;
+          render();
+        };
+      }
+
+      else if (state.page === 7) {
+        container.innerHTML = `
+          <h2 class="text-lg sm:text-xl font-bold mb-1">Halaman 7: Naskah (Script)</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Tinjau naskah berdasarkan parameter Halaman 1–6. Anda dapat langsung menyetujui atau meminta revisi terlebih dahulu.</p>
+
+          <div class="space-y-3 mb-5 max-h-96 overflow-y-auto pr-1">
+            ${state.scriptScenes.map(sc => `
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                <div class="text-xs font-bold text-brand-600 dark:text-brand-400 mb-1">Scene ${sc.scene} (${resolveDurationSeconds()} detik)</div>
+                <p class="text-sm font-medium mb-1">"${escapeHtml(sc.narration)}"</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(sc.visualNote)}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 mb-4 bg-slate-50/50 dark:bg-slate-800/40">
+            <label class="block text-xs font-semibold mb-1.5">Catatan Revisi (Opsional — isi jika ingin mengubah bagian tertentu)</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="revInput" type="text" placeholder="Contoh: Buat pembuka lebih dramatis dan ringkas..." value="${escapeHtml(state.scriptRevisionNote)}"
+                class="flex-1 p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm" />
+              <button type="button" id="revBtn" class="touch-btn px-4 rounded-xl border border-brand-600 text-brand-600 dark:text-brand-400 font-semibold text-sm">
+                Terapkan Revisi
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 mb-5 flex items-center justify-between gap-3">
+            <span class="text-xs sm:text-sm font-medium">Apakah naskah ini menampilkan karakter khusus di dalam scene?</span>
+            <select id="charToggleSelect" class="p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm font-semibold">
+              <option value="yes" ${state.hasCharacters ? 'selected' : ''}>Ya (Lanjut ke Halaman 8)</option>
+              <option value="no" ${!state.hasCharacters ? 'selected' : ''}>Tidak (Langsung ke Halaman 10)</option>
+            </select>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <button type="button" id="backBtn" class="touch-btn px-4 rounded-xl border border-slate-300 dark:border-slate-700 font-medium text-sm">← Kembali</button>
+            <button type="button" id="approveBtn" class="touch-btn px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm">
+              ✅ Setujui Naskah & Lanjut →
+            </button>
+          </div>
+        `;
+        document.getElementById('backBtn').onclick = () => { state.page = 6; render(); };
+        document.getElementById('revBtn').onclick = () => {
+          state.scriptRevisionNote = document.getElementById('revInput').value;
+          generateScript();
+          render();
+        };
+        document.getElementById('charToggleSelect').onchange = (e) => {
+          state.hasCharacters = e.target.value === 'yes';
+        };
+        document.getElementById('approveBtn').onclick = () => {
+          if (state.hasCharacters) {
+            state.page = 8;
+          } else {
+            generateProductionPackage();
+            state.page = 10;
+          }
+          render();
+        };
+      }
+
+      else if (state.page === 8) {
+        const opts = [
+          { id: '1', title: '1. Rekomendasi AI', desc: 'AI merancang profil karakter yang paling sesuai dengan tema dan gaya visual.' },
+          { id: '2', title: '2. Referensi Foto', desc: 'Gunakan pengunci konsistensi wajah/identitas (Character DNA Lock) dari foto yang Anda unggah di platform generator.' },
+          { id: '3', title: '3. Deskripsikan Karakter Sendiri', desc: 'Tulis detail fisik, pakaian, dan ciri khas karakter secara manual.' }
+        ];
+        container.innerHTML = `
+          <h2 class="text-lg sm:text-xl font-bold mb-1">Halaman 8: Pemilihan Karakter</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Pilih metode penyusunan karakter yang akan muncul konsisten di setiap scene.</p>
+          <div class="grid gap-3 mb-4">
+            ${opts.map(o => `
+              <button type="button" data-id="${o.id}"
+                class="char-opt-btn touch-btn text-left p-4 rounded-xl border ${state.characterOption === o.id ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-600/20' : 'border-slate-200 dark:border-slate-700'}">
+                <div class="font-semibold text-sm sm:text-base">${o.title}</div>
+                <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">${o.desc}</div>
+              </button>
+            `).join('')}
+          </div>
+          ${state.characterOption === '3' ? `
+            <textarea id="customCharInput" rows="3" placeholder="Contoh: Seorang guru fisika pria Indonesia usia 35 tahun berkacamata, memakai kemeja biru rapi..."
+              class="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm mb-4">${escapeHtml(state.customCharacterDesc)}</textarea>
+          ` : ''}
+          <div class="flex items-center justify-between gap-3 mt-4">
+            <button type="button" id="backBtn" class="touch-btn px-4 rounded-xl border border-slate-300 dark:border-slate-700 font-medium text-sm">← Kembali</button>
+            <button type="button" id="nextBtn" class="touch-btn px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm">Buat Prompt Karakter →</button>
+          </div>
+        `;
+        document.getElementById('backBtn').onclick = () => { state.page = 7; render(); };
+        container.querySelectorAll('.char-opt-btn').forEach(b => b.onclick = () => { state.characterOption = b.dataset.id; render(); });
+        document.getElementById('nextBtn').onclick = () => {
+          const cc = document.getElementById('customCharInput');
+          if (cc) state.customCharacterDesc = cc.value;
+          generateCharacterPrompt();
+          state.page = 9;
+          render();
+        };
+      }
+
+      else if (state.page === 9) {
+        container.innerHTML = `
+          <h2 class="text-lg sm:text-xl font-bold mb-1">Halaman 9: Prompt Karakter</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Salin prompt karakter di bawah ini untuk menjaga konsistensi tokoh sebelum masuk ke tahap produksi scene.</p>
+
+          <div class="mb-5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm">Prompt Karakter Utama</span>
+              <button type="button" id="copyCharBtn" class="touch-btn px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
+                📋 Salin Prompt
+              </button>
+            </div>
+            <pre class="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs sm:text-sm leading-relaxed border border-slate-700">${escapeHtml(state.characterPrompt)}</pre>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <button type="button" id="backBtn" class="touch-btn px-4 rounded-xl border border-slate-300 dark:border-slate-700 font-medium text-sm">← Kembali</button>
+            <button type="button" id="nextBtn" class="touch-btn px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm">Lanjut ke Paket Produksi (Halaman 10) →</button>
+          </div>
+        `;
+        document.getElementById('backBtn').onclick = () => { state.page = 8; render(); };
+        document.getElementById('copyCharBtn').onclick = (e) => copyText(state.characterPrompt, e.currentTarget);
+        document.getElementById('nextBtn').onclick = () => {
+          generateProductionPackage();
+          state.page = 10;
+          render();
+        };
+      }
+
+      else if (state.page === 10) {
+        container.innerHTML = `
+          <h2 class="text-lg sm:text-xl font-bold mb-1">Halaman 10: Paket Produksi</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">Setiap scene memiliki Prompt Gambar dan Prompt Video terpisah lengkap dengan parameter gaya visual, rasio, pencahayaan, gerakan kamera, durasi, dan negative prompt.</p>
+
+          <div class="space-y-6 mb-6">
+            ${state.productionPrompts.map(item => `
+              <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-4">
+                <div class="font-bold text-base text-brand-600 dark:text-brand-400 border-b border-slate-200 dark:border-slate-700 pb-2">
+                  Scene ${item.scene}
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <h4 class="font-semibold text-xs sm:text-sm">Scene ${item.scene} - Prompt Gambar</h4>
+                    <button type="button" data-type="img" data-scene="${item.scene}" class="copy-prod-btn touch-btn px-3 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold">
+                      📋 Salin Gambar
+                    </button>
+                  </div>
+                  <pre class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-xs leading-relaxed">${escapeHtml(item.imagePrompt)}</pre>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <h4 class="font-semibold text-xs sm:text-sm">Scene ${item.scene} - Prompt Video</h4>
+                    <button type="button" data-type="vid" data-scene="${item.scene}" class="copy-prod-btn touch-btn px-3 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold">
+                      📋 Salin Video
+                    </button>
+                  </div>
+                  <pre class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-xs leading-relaxed">${escapeHtml(item.videoPrompt)}</pre>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <button type="button" id="backBtn" class="touch-btn px-4 rounded-xl border border-slate-300 dark:border-slate-700 font-medium text-sm">← Kembali</button>
+            <button type="button" id="nextBtn" class="touch-btn px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm">Lanjut ke Paket Publikasi (Halaman 11) →</button>
+          </div>
+        `;
+        document.getElementById('backBtn').onclick = () => {
+          state.page = state.hasCharacters ? 9 : 7;
+          render();
+        };
+        container.querySelectorAll('.copy-prod-btn').forEach(btn => {
+          btn.onclick = () => {
+            const scNum = parseInt(btn.dataset.scene, 10);
+            const found = state.productionPrompts.find(p => p.scene === scNum);
+            if (!found) return;
+            const text = btn.dataset.type === 'img' ? found.imagePrompt : found.videoPrompt;
+            copyText(text, btn);
+          };
+        });
+        document.getElementById('nextBtn').onclick = () => {
+          generatePublicationPackage();
+          state.page = 11;
+          render();
+        };
+      }
+
+      else if (state.page === 11) {
+        const pub = state.publicationPackage;
+        const blocks = [
+          { id: 'title', label: '1. Judul Konten', text: pub.title },
+          { id: 'caption', label: '2. Deskripsi Video / Caption (Termasuk 5 Hashtag FYP)', text: pub.caption },
+          { id: 'cover', label: '3. Prompt Generate Cover', text: pub.coverPrompt },
+          { id: 'narration', label: '4. Teks Narasi Semua Scene', text: pub.narrationAll }
+        ];
+
+        container.innerHTML = `
+          <div class="inline-block text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 mb-2">
+            🎉 Selesai — Seluruh 11 Halaman Siap Digunakan
+          </div>
+          <h2 class="text-lg sm:text-xl font-bold mb-1">Halaman 11: Paket Publikasi</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">Salin setiap aset publikasi di bawah ini satu per satu untuk unggahan media sosial Anda.</p>
+
+          <div class="space-y-4 mb-6">
+            ${blocks.map(b => `
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <h3 class="font-bold text-sm">${b.label}</h3>
+                  <button type="button" data-id="${b.id}" class="copy-pub-btn touch-btn px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
+                    📋 Salin
+                  </button>
+                </div>
+                <pre class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-xs sm:text-sm leading-relaxed">${escapeHtml(b.text)}</pre>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <button type="button" id="backBtn" class="touch-btn px-4 rounded-xl border border-slate-300 dark:border-slate-700 font-medium text-sm">← Kembali ke Produksi</button>
+            <button type="button" id="newProjectBtn" class="touch-btn px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm">✨ Buat Proyek Baru</button>
+          </div>
+        `;
+        document.getElementById('backBtn').onclick = () => { state.page = 10; render(); };
+        container.querySelectorAll('.copy-pub-btn').forEach(btn => {
+          btn.onclick = () => {
+            const found = blocks.find(x => x.id === btn.dataset.id);
+            if (found) copyText(found.text, btn);
+          };
+        });
+        document.getElementById('newProjectBtn').onclick = () => {
+          document.getElementById('resetBtn').click();
+        };
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
